@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application de Fiches Mémo (Flashcards) - Design Amélioré</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet"> 
+
+    <style>
+        /* ---------------------------------- */
+        /* --- Styles Généraux et Layout --- */
+        /* ---------------------------------- */
+        body {
+            /* UTILISATION DE POPPINS */
+            font-family: 'Poppins', sans-serif; 
+            background-color: #f0f4f8; /* Arrière-plan plus clair */
+            color: #333;
+            margin: 0;
+            padding: 40px 20px; /* Plus d'espace autour du conteneur */
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            /* FOND BLANC PUR ET ÉLÉGANT */
+            background-color: #ffffff; 
+            padding: 30px;
+            border-radius: 16px; /* Bords plus arrondis */
+            /* OMBRE PLUS DOUCE ET PROFONDE */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.05); 
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        h1 {
+            color: #1a73e8; /* Bleu Google plus vif */
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+
+        /* ---------------------------------- */
+        /* --- Section Contrôles et Stats --- */
+        /* ---------------------------------- */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            border-radius: 10px;
+            background-color: #e8f0fe; /* Couleur de fond des contrôles */
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .controls select,
+        .controls button {
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid #c8dae8;
+            font-weight: 600;
+        }
+
+        .controls select {
+            background-color: #fff;
+            min-width: 160px;
+        }
+
+        .controls button {
+            color: white;
+            border: none;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        /* PALETTE DE COULEURS UNIFIÉE */
+        #shuffleButton {
+            background-color: #34a853; /* Vert */
+        }
+
+        #shuffleButton:hover {
+            background-color: #2c8c46;
+            transform: translateY(-2px);
+        }
+
+        #quizButton {
+            background-color: #fbbc05; /* Jaune/Or */
+            color: #333;
+        }
+
+        #quizButton:hover {
+            background-color: #f0ad00;
+            transform: translateY(-2px);
+        }
+        
+        #practiceAllButton {
+            background-color: #4285f4; /* Bleu */
+        }
+
+        #practiceAllButton:hover {
+            background-color: #356ebf;
+            transform: translateY(-2px);
+        }
+
+        #fillInBlankButton {
+            background-color: #ea4335; /* Rouge */
+        }
+        
+        #fillInBlankButton:hover {
+            background-color: #c93b2c; 
+            transform: translateY(-2px);
+        }
+        
+        #stopSpeakingButton { /* NOUVEAU STYLE */
+            background-color: #9aa0a6; /* Gris */
+            display: inline-block !important; /* TOUJOURS VISIBLE */
+        }
+        
+        #stopSpeakingButton:hover:not(:disabled) {
+            background-color: #7b818a;
+            transform: translateY(-2px);
+        }
+        
+        #stopSpeakingButton:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+            box-shadow: none;
+        }
+
+
+        .controls button:last-child { /* Réinitialiser */
+            background-color: #5f6368; 
+        }
+        
+        .controls button:last-child:hover {
+            background-color: #4c5054;
+            transform: translateY(-2px);
+        }
+
+
+        /* ---------------------------------- */
+        /* --- Section Statistiques --- */
+        /* ---------------------------------- */
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 2px solid #e0e0e0;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .stat-item {
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 400;
+        }
+
+        .stat-item strong {
+            display: block;
+            font-size: 1.8rem;
+            color: #4285f4; /* Bleu vif */
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px; /* Plus épais */
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 8px;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        #progressFill {
+            height: 100%;
+            width: 0%;
+            background-color: #34a853; /* Vert succès */
+            transition: width 0.5s ease;
+        }
+
+        /* ---------------------------------- */
+        /* --- Grille et Cartes --- */
+        /* ---------------------------------- */
+        #cardsGrid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); /* Cartes légèrement plus grandes */
+            gap: 25px;
+            padding: 20px 0;
+        }
+        
+        .card {
+            background-color: transparent;
+            height: 200px; /* Cartes plus hautes */
+            perspective: 1000px; 
+            cursor: pointer;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1); /* Ombre par défaut */
+            border-radius: 12px;
+            transition: transform 0.6s, box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2); /* Ombre au survol */
+        }
+        
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Animation de rebond */
+            transform-style: preserve-3d; 
+            border-radius: 12px;
+        }
+        
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front,
+        .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden; 
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            box-sizing: border-box;
+            font-size: 1.6rem; /* Texte plus grand */
+            font-weight: 600;
+            border-radius: 12px;
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-front {
+            background: linear-gradient(145deg, #ffffff 0%, #f5f8ff 100%); 
+            color: #1a73e8; /* Bleu principal */
+            border: 3px solid #1a73e8;
+        }
+
+        .card-back {
+            background: linear-gradient(145deg, #34a853 0%, #2f9a48 100%); /* Vert plus doux */
+            color: white;
+            transform: rotateY(180deg);
+            border: 3px solid #2f9a48;
+        }
+        
+        .card-back span {
+            font-size: 1.1rem !important; 
+            color: #d1ffdb !important; /* Couleur claire pour la prononciation */
+            margin-top: 10px;
+            font-weight: 400;
+        }
+
+        /* ---------------------------------- */
+        /* --- Modes de Jeu et Feedback --- */
+        /* ---------------------------------- */
+        .quiz-card .card-front,
+        .blank-card .card-front {
+            /* Styles pour les options de jeu */
+            background: #ffffff;
+            color: #333;
+            border: 1px solid #e0e0e0;
+            font-size: 1.4rem;
+        }
+        
+        .quiz-card:not(.disabled):hover,
+        .blank-card:not(.disabled):hover {
+            transform: scale(1.03);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+        }
+
+
+        .question-section {
+            text-align: center;
+            padding: 20px;
+            background-color: #e8f0fe; 
+            border-radius: 10px;
+            border: 1px solid #c8dae8;
+        }
+        
+        .question-section h3 {
+            color: #4285f4;
+            font-weight: 600;
+            margin-top: 0;
+        }
+        
+        /* Style spécifique pour la phrase à trou */
+        .fill-in-blank-text {
+            font-size: 1.4rem;
+            margin: 15px 0;
+            padding: 15px;
+            border: 2px dashed #ea4335;
+            border-radius: 8px;
+            background-color: #fffaf0; /* Crème très clair */
+            line-height: 1.8;
+            font-weight: 400;
+        }
+        
+        .fill-in-blank-text strong {
+            color: #ea4335;
+            border-bottom: 4px double #ea4335;
+            padding: 0 8px;
+            font-weight: 700;
+        }
+
+
+        /* Messages de Feedback (Réussi/Échec) */
+        .feedback {
+            position: fixed;
+            top: -100px; 
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            opacity: 0;
+            transition: top 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.5s ease-out; /* Animation plus agréable */
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .feedback.show {
+            top: 40px; /* Descend plus bas */
+            opacity: 1;
+        }
+
+        .feedback.success {
+            background-color: #34a853; 
+        }
+
+        .feedback.info {
+            background-color: #4285f4; 
+        }
+
+        .feedback.error {
+            background-color: #ea4335; 
+        }
+
+        /* COULEURS DE RÉPONSE QUIZ/BLANK */
+        .card-front.correct-answer {
+            background: #34a853 !important; 
+            color: white !important;
+            border-color: #2c8c46 !important;
+            animation: pulse-correct 0.5s 1;
+        }
+
+        .card-front.wrong-answer {
+            background: #ea4335 !important; 
+            color: white !important;
+            border-color: #c93b2c !important;
+            animation: shake 0.5s 1;
+        }
+        
+        @keyframes pulse-correct {
+            0% { box-shadow: 0 0 0 0 rgba(52, 168, 83, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(52, 168, 83, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(52, 168, 83, 0); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+        
+        /* ---------------------------------- */
+        /* --- Bouton Plein Écran --- */
+        /* ---------------------------------- */
+        #fullscreenToggle {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            background-color: #4285f4; 
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            font-size: 1.3rem;
+            cursor: pointer;
+            z-index: 10;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            transition: background-color 0.3s, transform 0.3s;
+        }
+        
+        #fullscreenToggle:hover {
+            background-color: #356ebf;
+            transform: scale(1.1);
+        }
+        
+        /* ---------------------------------- */
+        /* --- Débogage (Masqué par défaut) --- */
+        /* ---------------------------------- */
+        #debugInfo {
+            display: none; 
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            width: 300px;
+            height: 200px;
+            background-color: #fff;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 0.7rem;
+            overflow-y: scroll;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            z-index: 999;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Anglais Flashcards 🇬🇧🇫🇷</h1>
+
+        <div class="controls">
+            <label for="categoryFilter">Catégorie :</label>
+            <select id="categoryFilter" onchange="filterByCategory()">
+                <option value="all">Toutes les cartes</option>
+                </select>
+            <button id="shuffleButton" onclick="shuffleCards()">Mélanger 🔄</button>
+            <button id="quizButton" onclick="startQuiz()">Mode Quiz 🎯</button>
+            <button id="fillInBlankButton" onclick="startFillInBlank()">Mode Texte à Trous ✏️</button>
+            <button id="practiceAllButton" onclick="practiceAll()">Écouter tout 🔊</button>
+            <button id="stopSpeakingButton" onclick="stopSpeaking()" disabled>Arrêter l'écoute 🔇</button> 
+            <button onclick="resetCards()">Réinitialiser 🏠</button>
+        </div>
+
+        <div id="questionSection" class="question-section">
+            <h3>Mode Étude Libre</h3>
+            <p>Cliquez sur les cartes pour révéler les traductions</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                Correct : <strong id="correctCount">0</strong>
+            </div>
+            <div class="stat-item">
+                Tentatives : <strong id="totalAttempts">0</strong>
+            </div>
+            <div class="stat-item" style="width: 150px;">
+                Précision : <strong id="accuracy">0%</strong>
+                <div class="progress-bar"><div id="progressFill"></div></div>
+            </div>
+        </div>
+
+        <div id="cardsGrid">
+            </div>
+
+    </div>
+
+    <div id="feedback" class="feedback"></div>
+    
+    <button id="fullscreenToggle" onclick="toggleFullscreen()" title="Mode plein écran">🔳</button>
+
+    <div id="debugInfo">
+        **Messages de Débogage:**
+        <div id="debugMessages"></div>
+        <button onclick="clearDebug()">Vider Debug</button>
+    </div>
+
+    <script>
+        // --- Liste de Vocabulaire (plus de 400 mots) ---
+        const vocabulary = [
+            // --- Base (40 mots) ---
+            { english: "Hello", french: "Bonjour", pronunciation: "[həˈloʊ]", category: "Base" },
+            { english: "Goodbye", french: "Au revoir", pronunciation: "[ˌɡʊdˈbaɪ]", category: "Base" },
+            { english: "Please", french: "S'il vous plaît", pronunciation: "[pliːz]", category: "Base" },
+            { english: "Thank you", french: "Merci", pronunciation: "[θæŋk ju]", category: "Base" },
+            { english: "Yes", french: "Oui", pronunciation: "[jɛs]", category: "Base" },
+            { english: "No", french: "Non", pronunciation: "[noʊ]", category: "Base" },
+            { english: "Water", french: "Eau", pronunciation: "[ˈwɔːtər]", category: "Base" },
+            { english: "Food", french: "Nourriture", pronunciation: "[fuːd]", category: "Base" },
+            { english: "House", french: "Maison", pronunciation: "[haʊs]", category: "Base" },
+            { english: "Dog", french: "Chien", pronunciation: "[dɔːɡ]", category: "Base" },
+            { english: "Cat", french: "Chat", pronunciation: "[kæt]", category: "Base" },
+            { english: "Book", french: "Livre", pronunciation: "[bʊk]", category: "Base" },
+            { english: "Time", french: "Temps", pronunciation: "[taɪm]", category: "Base" },
+            { english: "Money", french: "Argent", pronunciation: "[ˈmʌni]", category: "Base" },
+            { english: "Help", french: "Aide", pronunciation: "[hɛlp]", category: "Base" },
+            { english: "Friend", french: "Ami(e)", pronunciation: "[frɛnd]", category: "Base" },
+            { english: "Family", french: "Famille", pronunciation: "[ˈfæmɪli]", category: "Base" },
+            { english: "Love", french: "Amour", pronunciation: "[lʌv]", category: "Base" },
+            { english: "Happy", french: "Heureux/Heureuse", pronunciation: "[ˈhæpi]", category: "Base" },
+            { english: "Sad", french: "Triste", pronunciation: "[sæd]", category: "Base" },
+            { english: "Big", french: "Grand", pronunciation: "[bɪɡ]", category: "Base" },
+            { english: "Small", french: "Petit", pronunciation: "[smɔːl]", category: "Base" },
+            { english: "New", french: "Nouveau/Nouvelle", pronunciation: "[njuː]", category: "Base" },
+            { english: "Old", french: "Vieux/Vieille", pronunciation: "[oʊld]", category: "Base" },
+            { english: "Good", french: "Bon/Bonne", pronunciation: "[ɡʊd]", category: "Base" },
+            { english: "Bad", french: "Mauvais", pronunciation: "[bæd]", category: "Base" },
+            { english: "Day", french: "Jour", pronunciation: "[deɪ]", category: "Base" },
+            { english: "Night", french: "Nuit", pronunciation: "[naɪt]", category: "Base" },
+            { english: "Sun", french: "Soleil", pronunciation: "[sʌn]", category: "Base" },
+            { english: "Moon", french: "Lune", pronunciation: "[muːn]", category: "Base" },
+            { english: "Morning", french: "Matin", pronunciation: "[ˈmɔːrnɪŋ]", category: "Base" },
+            { english: "Afternoon", french: "Après-midi", pronunciation: "[ˌæftərˈnuːn]", category: "Base" },
+            { english: "Evening", french: "Soir", pronunciation: "[ˈiːvnɪŋ]", category: "Base" },
+            { english: "Problem", french: "Problème", pronunciation: "[ˈprɑːbləm]", category: "Base" },
+            { english: "Solution", french: "Solution", pronunciation: "[səˈluːʃən]", category: "Base" },
+            { english: "Question", french: "Question", pronunciation: "[ˈkwɛstʃən]", category: "Base" },
+            { english: "Answer", french: "Réponse", pronunciation: "[ˈænsər]", category: "Base" },
+            { english: "Work", french: "Travail", pronunciation: "[wɜːrk]", category: "Base" },
+            { english: "Hobby", french: "Loisir", pronunciation: "[ˈhɑːbi]", category: "Base" },
+            { english: "Study", french: "Étude", pronunciation: "[ˈstʌdi]", category: "Base" },
+            
+            // --- Vêtements (20 mots) ---
+            { english: "Shirt", french: "Chemise", pronunciation: "[ʃɜːrt]", category: "Vêtements" },
+            { english: "Pants", french: "Pantalon", pronunciation: "[pænts]", category: "Vêtements" },
+            { english: "Jacket", french: "Veste", pronunciation: "[ˈdʒækɪt]", category: "Vêtements" },
+            { english: "Shoes", french: "Chaussures", pronunciation: "[ʃuːz]", category: "Vêtements" },
+            { english: "Dress", french: "Robe", pronunciation: "[drɛs]", category: "Vêtements" },
+            { english: "Skirt", french: "Jupe", pronunciation: "[skɜːrt]", category: "Vêtements" },
+            { english: "Hat", french: "Chapeau", pronunciation: "[hæt]", category: "Vêtements" },
+            { english: "Coat", french: "Manteau", pronunciation: "[koʊt]", category: "Vêtements" },
+            { english: "Sweater", french: "Pull", pronunciation: "[ˈswɛtər]", category: "Vêtements" },
+            { english: "T-shirt", french: "T-shirt", pronunciation: "[ˈtiːʃɜːrt]", category: "Vêtements" },
+            { english: "Jeans", french: "Jean", pronunciation: "[dʒiːnz]", category: "Vêtements" },
+            { english: "Scarf", french: "Écharpe", pronunciation: "[skɑːrf]", category: "Vêtements" },
+            { english: "Socks", french: "Chaussettes", pronunciation: "[sɒks]", category: "Vêtements" },
+            { english: "Gloves", french: "Gants", pronunciation: "[ɡlʌvz]", category: "Vêtements" },
+            { english: "Belt", french: "Ceinture", pronunciation: "[bɛlt]", category: "Vêtements" },
+            { english: "Pajamas", french: "Pyjama", pronunciation: "[pəˈdʒɑːməz]", category: "Vêtements" },
+            { english: "Swimsuit", french: "Maillot de bain", pronunciation: "[ˈswɪmˌsuːt]", category: "Vêtements" },
+            { english: "Boots", french: "Bottes", pronunciation: "[buːts]", category: "Vêtements" },
+            { english: "Tie", french: "Cravate", pronunciation: "[taɪ]", category: "Vêtements" },
+            { english: "Underwear", french: "Sous-vêtements", pronunciation: "[ˈʌndərˌwɛər]", category: "Vêtements" },
+
+            // --- Transport (20 mots) ---
+            { english: "Car", french: "Voiture", pronunciation: "[kɑːr]", category: "Transport" },
+            { english: "Bus", french: "Bus", pronunciation: "[bʌs]", category: "Transport" },
+            { english: "Train", french: "Train", pronunciation: "[treɪn]", category: "Transport" },
+            { english: "Plane", french: "Avion", pronunciation: "[pleɪn]", category: "Transport" },
+            { english: "Bicycle", french: "Vélo", pronunciation: "[ˈbaɪsɪkəl]", category: "Transport" },
+            { english: "Motorcycle", french: "Moto", pronunciation: "[ˈmoʊtərsaɪkəl]", category: "Transport" },
+            { english: "Boat", french: "Bateau", pronunciation: "[boʊt]", category: "Transport" },
+            { english: "Ship", french: "Navire", pronunciation: "[ʃɪp]", category: "Transport" },
+            { english: "Subway", french: "Métro", pronunciation: "[ˈsʌbweɪ]", category: "Transport" },
+            { english: "Taxi", french: "Taxi", pronunciation: "[ˈtæksi]", category: "Transport" },
+            { english: "Truck", french: "Camion", pronunciation: "[trʌk]", category: "Transport" },
+            { english: "Van", french: "Camionnette", pronunciation: "[væn]", category: "Transport" },
+            { english: "Helicopter", french: "Hélicoptère", pronunciation: "[ˈhɛlɪkɑːptər]", category: "Transport" },
+            { english: "Scooter", french: "Scooter", pronunciation: "[ˈskuːtər]", category: "Transport" },
+            { english: "Road", french: "Route", pronunciation: "[roʊd]", category: "Transport" },
+            { english: "Bridge", french: "Pont", pronunciation: "[brɪdʒ]", category: "Transport" },
+            { english: "Wheel", french: "Roue", pronunciation: "[wiːl]", category: "Transport" },
+            { english: "Engine", french: "Moteur", pronunciation: "[ˈendʒɪn]", category: "Transport" },
+            { english: "Tire", french: "Pneu", pronunciation: "[ˈtaɪər]", category: "Transport" },
+            { english: "Fuel", french: "Carburant", pronunciation: "[ˈfjuːəl]", category: "Transport" },
+
+
+            // --- Mots Courants (60 mots) ---
+            { english: "Good morning", french: "Bonjour (matin)", pronunciation: "[ɡʊd ˈmɔːrnɪŋ]", category: "Mots Courants" },
+            { english: "Good night", french: "Bonne nuit", pronunciation: "[ɡʊd naɪt]", category: "Mots Courants" },
+            { english: "Excuse me", french: "Excusez-moi", pronunciation: "[ɪkˈskjuːs miː]", category: "Mots Courants" },
+            { english: "Sorry", french: "Désolé(e)", pronunciation: "[ˈsɒri]", category: "Mots Courants" },
+            { english: "How are you?", french: "Comment allez-vous ?", pronunciation: "[haʊ ɑːr juː]", category: "Mots Courants" },
+            { english: "I'm fine", french: "Je vais bien", pronunciation: "[aɪm faɪn]", category: "Mots Courants" },
+            { english: "What's your name?", french: "Comment vous appelez-vous ?", pronunciation: "[wʌts jʊər neɪm]", category: "Mots Courants" },
+            { english: "My name is...", french: "Je m'appelle...", pronunciation: "[maɪ neɪm ɪz]", category: "Mots Courants" },
+            { english: "Nice to meet you", french: "Enchanté(e)", pronunciation: "[naɪs tuː miːt juː]", category: "Mots Courants" },
+            { english: "I don't understand", french: "Je ne comprends pas", pronunciation: "[aɪ doʊnt ˌʌndərˈstænd]", category: "Mots Courants" },
+            { english: "Can you repeat?", french: "Pouvez-vous répéter ?", pronunciation: "[kæn juː rɪˈpiːt]", category: "Mots Courants" },
+            { english: "To be", french: "Être", pronunciation: "[tu biː]", category: "Mots Courants" },
+            { english: "To have", french: "Avoir", pronunciation: "[tu hæv]", category: "Mots Courants" },
+            { english: "To do", french: "Faire", pronunciation: "[tu duː]", category: "Mots Courants" },
+            { english: "To go", french: "Aller", pronunciation: "[tu ɡoʊ]", category: "Mots Courants" },
+            { english: "To see", french: "Voir", pronunciation: "[tu siː]", category: "Mots Courants" },
+            { english: "To eat", french: "Manger", pronunciation: "[tu iːt]", category: "Mots Courants" },
+            { english: "To drink", french: "Boire", pronunciation: "[tu drɪŋk]", category: "Mots Courants" },
+            { english: "To speak", french: "Parler", pronunciation: "[tu spiːk]", category: "Mots Courants" },
+            { english: "To listen", french: "Écouter", pronunciation: "[tu ˈlɪsən]", category: "Mots Courants" },
+            { english: "To read", french: "Lire", pronunciation: "[tu riːd]", category: "Mots Courants" },
+            { english: "To write", french: "Écrire", pronunciation: "[tu raɪt]", category: "Mots Courants" },
+            { english: "To know", french: "Savoir/Connaître", pronunciation: "[tu noʊ]", category: "Mots Courants" },
+            { english: "To think", french: "Penser", pronunciation: "[tu θɪŋk]", category: "Mots Courants" },
+            { english: "To come", french: "Venir", pronunciation: "[tu kʌm]", category: "Mots Courants" },
+            { english: "To find", french: "Trouver", pronunciation: "[tu faɪnd]", category: "Mots Courants" },
+            { english: "To give", french: "Donner", pronunciation: "[tu ɡɪv]", category: "Mots Courants" },
+            { english: "To tell", french: "Dire/Raconter", pronunciation: "[tu tɛl]", category: "Mots Courants" },
+            { english: "To work (verb)", french: "Travailler", pronunciation: "[tu wɜːrk]", category: "Mots Courants" },
+            { english: "To try", french: "Essayer", pronunciation: "[tu traɪ]", category: "Mots Courants" },
+            { english: "To ask", french: "Demander", pronunciation: "[tu æsk]", category: "Mots Courants" },
+            { english: "Beautiful", french: "Beau/Belle", pronunciation: "[ˈbjuːtɪfl]", category: "Mots Courants" },
+            { english: "Ugly", french: "Moche", pronunciation: "[ˈʌɡli]", category: "Mots Courants" },
+            { english: "Quickly", french: "Rapidement", pronunciation: "[ˈkwɪkli]", category: "Mots Courants" },
+            { english: "Slowly", french: "Lentement", pronunciation: "[ˈsloʊli]", category: "Mots Courants" },
+            { english: "Always", french: "Toujours", pronunciation: "[ˈɔːlweɪz]", category: "Mots Courants" },
+            { english: "Never", french: "Jamais", pronunciation: "[ˈnɛvər]", category: "Mots Courants" },
+            { english: "Often", french: "Souvent", pronunciation: "[ˈɔːfən]", category: "Mots Courants" },
+            { english: "Sometimes", french: "Parfois", pronunciation: "[ˈsʌmtaɪmz]", category: "Mots Courants" },
+            { english: "Usually", french: "Habituellement", pronunciation: "[ˈjuːʒuəli]", category: "Mots Courants" },
+            { english: "Early", french: "Tôt", pronunciation: "[ˈɜːrli]", category: "Mots Courants" },
+            { english: "Late", french: "Tard", pronunciation: "[leɪt]", category: "Mots Courants" },
+            { english: "Hot", french: "Chaud", pronunciation: "[hɑːt]", category: "Mots Courants" },
+            { english: "Cold", french: "Froid", pronunciation: "[koʊld]", category: "Mots Courants" },
+            { english: "Easy", french: "Facile", pronunciation: "[ˈiːzi]", category: "Mots Courants" },
+            { english: "Difficult", french: "Difficile", pronunciation: "[ˈdɪfɪkəlt]", category: "Mots Courants" },
+            { english: "Maybe", french: "Peut-être", pronunciation: "[ˈmeɪbi]", category: "Mots Courants" },
+            { english: "Here", french: "Ici", pronunciation: "[hɪər]", category: "Mots Courants" },
+            { english: "There", french: "Là-bas", pronunciation: "[ðeər]", category: "Mots Courants" },
+            { english: "Again", french: "Encore/De nouveau", pronunciation: "[əˈɡɛn]", category: "Mots Courants" },
+            { english: "Only", french: "Seulement", pronunciation: "[ˈoʊnli]", category: "Mots Courants" },
+            { english: "Also", french: "Aussi/Également", pronunciation: "[ˈɔːlsoʊ]", category: "Mots Courants" },
+            { english: "Enough", french: "Assez/Suffisamment", pronunciation: "[ɪˈnʌf]", category: "Mots Courants" },
+            { english: "Very", french: "Très", pronunciation: "[ˈvɛri]", category: "Mots Courants" },
+            { english: "Because", french: "Parce que", pronunciation: "[bɪˈkɔːz]", category: "Mots Courants" },
+            { english: "If", french: "Si", pronunciation: "[ɪf]", category: "Mots Courants" },
+            { english: "But", french: "Mais", pronunciation: "[bʌt]", category: "Mots Courants" },
+            { english: "So", french: "Donc", pronunciation: "[soʊ]", category: "Mots Courants" },
+            { english: "Or", french: "Ou", pronunciation: "[ɔːr]", category: "Mots Courants" },
+            { english: "With", french: "Avec", pronunciation: "[wɪð]", category: "Mots Courants" },
+            { english: "Without", french: "Sans", pronunciation: "[wɪðˈaʊt]", category: "Mots Courants" },
+
+
+            // --- Lieux / Voyage (25 mots) ---
+            { english: "Airport", french: "Aéroport", pronunciation: "[ˈeərˌpɔːrt]", category: "Lieux/Voyage" },
+            { english: "Station", french: "Gare", pronunciation: "[ˈsteɪʃən]", category: "Lieux/Voyage" },
+            { english: "Hotel", french: "Hôtel", pronunciation: "[hoʊˈtɛl]", category: "Lieux/Voyage" },
+            { english: "Restaurant", french: "Restaurant", pronunciation: "[ˈrɛstəˌrɑːnt]", category: "Lieux/Voyage" },
+            { english: "Museum", french: "Musée", pronunciation: "[mjuːˈziːəm]", category: "Lieux/Voyage" },
+            { english: "Bank", french: "Banque", pronunciation: "[bæŋk]", category: "Lieux/Voyage" },
+            { english: "Market", french: "Marché", pronunciation: "[ˈmɑːrkɪt]", category: "Lieux/Voyage" },
+            { english: "Shop", french: "Boutique", pronunciation: "[ʃɑːp]", category: "Lieux/Voyage" },
+            { english: "Ticket", french: "Billet", pronunciation: "[ˈtɪkɪt]", category: "Lieux/Voyage" },
+            { english: "Map", french: "Carte/Plan", pronunciation: "[mæp]", category: "Lieux/Voyage" },
+            { english: "Passport", french: "Passeport", pronunciation: "[ˈpæspɔːrt]", category: "Lieux/Voyage" },
+            { english: "Luggage", french: "Bagages", pronunciation: "[ˈlʌɡɪdʒ]", category: "Lieux/Voyage" },
+            { english: "Left", french: "Gauche", pronunciation: "[lɛft]", category: "Lieux/Voyage" },
+            { english: "Right", french: "Droite", pronunciation: "[raɪt]", category: "Lieux/Voyage" },
+            { english: "Straight ahead", french: "Tout droit", pronunciation: "[streɪt əˈhɛd]", category: "Lieux/Voyage" },
+            { english: "Street", french: "Rue", pronunciation: "[striːt]", category: "Lieux/Voyage" },
+            { english: "Square", french: "Place", pronunciation: "[skwɛər]", category: "Lieux/Voyage" },
+            { english: "Beach", french: "Plage", pronunciation: "[biːtʃ]", category: "Lieux/Voyage" },
+            { english: "Mountain", french: "Montagne", pronunciation: "[ˈmaʊntɪn]", category: "Lieux/Voyage" },
+            { english: "Country", french: "Pays", pronunciation: "[ˈkʌntri]", category: "Lieux/Voyage" },
+            { english: "City", french: "Ville", pronunciation: "[ˈsɪti]", category: "Lieux/Voyage" },
+            { english: "Village", french: "Village", pronunciation: "[ˈvɪlɪdʒ]", category: "Lieux/Voyage" },
+            { english: "Park", french: "Parc", pronunciation: "[pɑːrk]", category: "Lieux/Voyage" },
+            { english: "Bridge", french: "Pont", pronunciation: "[brɪdʒ]", category: "Lieux/Voyage" },
+            { english: "Border", french: "Frontière", pronunciation: "[ˈbɔːrdər]", category: "Lieux/Voyage" },
+
+
+            // --- Chiffres/Couleurs (25 mots) ---
+            { english: "One", french: "Un", pronunciation: "[wʌn]", category: "Chiffres/Couleurs" },
+            { english: "Two", french: "Deux", pronunciation: "[tuː]", category: "Chiffres/Couleurs" },
+            { english: "Three", french: "Trois", pronunciation: "[θriː]", category: "Chiffres/Couleurs" },
+            { english: "Four", french: "Quatre", pronunciation: "[fɔːr]", category: "Chiffres/Couleurs" },
+            { english: "Five", french: "Cinq", pronunciation: "[faɪv]", category: "Chiffres/Couleurs" },
+            { english: "Six", french: "Six", pronunciation: "[sɪks]", category: "Chiffres/Couleurs" },
+            { english: "Seven", french: "Sept", pronunciation: "[ˈsɛvən]", category: "Chiffres/Couleurs" },
+            { english: "Eight", french: "Huit", pronunciation: "[eɪt]", category: "Chiffres/Couleurs" },
+            { english: "Nine", french: "Neuf", pronunciation: "[naɪn]", category: "Chiffres/Couleurs" },
+            { english: "Ten", french: "Dix", pronunciation: "[tɛn]", category: "Chiffres/Couleurs" },
+            { english: "Hundred", french: "Cent", pronunciation: "[ˈhʌndrəd]", category: "Chiffres/Couleurs" },
+            { english: "Thousand", french: "Mille", pronunciation: "[ˈθaʊzənd]", category: "Chiffres/Couleurs" },
+            { english: "Million", french: "Million", pronunciation: "[ˈmɪljən]", category: "Chiffres/Couleurs" },
+            { english: "Red", french: "Rouge", pronunciation: "[rɛd]", category: "Chiffres/Couleurs" },
+            { english: "Blue", french: "Bleu", pronunciation: "[bluː]", category: "Chiffres/Couleurs" },
+            { english: "Green", french: "Vert", pronunciation: "[ɡriːn]", category: "Chiffres/Couleurs" },
+            { english: "Yellow", french: "Jaune", pronunciation: "[ˈjɛloʊ]", category: "Chiffres/Couleurs" },
+            { english: "Black", french: "Noir", pronunciation: "[blæk]", category: "Chiffres/Couleurs" },
+            { english: "White", french: "Blanc", pronunciation: "[waɪt]", category: "Chiffres/Couleurs" },
+            { english: "Grey", french: "Gris", pronunciation: "[ɡreɪ]", category: "Chiffres/Couleurs" },
+            { english: "Purple", french: "Violet", pronunciation: "[ˈpɜːrpəl]", category: "Chiffres/Couleurs" },
+            { english: "Orange", french: "Orange", pronunciation: "[ˈɔːrɪndʒ]", category: "Chiffres/Couleurs" },
+            { english: "Pink", french: "Rose", pronunciation: "[pɪŋk]", category: "Chiffres/Couleurs" },
+            { english: "Brown", french: "Marron", pronunciation: "[braʊn]", category: "Chiffres/Couleurs" },
+            { english: "Gold", french: "Or", pronunciation: "[ɡoʊld]", category: "Chiffres/Couleurs" },
+
+
+            // --- Maison/Cuisine (45 mots) ---
+            { english: "Kitchen", french: "Cuisine", pronunciation: "[ˈkɪtʃɪn]", category: "Maison/Cuisine" },
+            { english: "Bedroom", french: "Chambre", pronunciation: "[ˈbɛdruːm]", category: "Maison/Cuisine" },
+            { english: "Bathroom", french: "Salle de bain", pronunciation: "[ˈbæθruːm]", category: "Maison/Cuisine" },
+            { english: "Living room", french: "Salon", pronunciation: "[ˈlɪvɪŋ ruːm]", category: "Maison/Cuisine" },
+            { english: "Garden", french: "Jardin", pronunciation: "[ˈɡɑːrdən]", category: "Maison/Cuisine" },
+            { english: "Door", french: "Porte", pronunciation: "[dɔːr]", category: "Maison/Cuisine" },
+            { english: "Window", french: "Fenêtre", pronunciation: "[ˈwɪndoʊ]", category: "Maison/Cuisine" },
+            { english: "Table", french: "Table", pronunciation: "[ˈteɪbəl]", category: "Maison/Cuisine" },
+            { english: "Chair", french: "Chaise", pronunciation: "[tʃɛər]", category: "Maison/Cuisine" },
+            { english: "Bed", french: "Lit", pronunciation: "[bɛd]", category: "Maison/Cuisine" },
+            { english: "Sofa", french: "Canapé", pronunciation: "[ˈsoʊfə]", category: "Maison/Cuisine" },
+            { english: "Lamp", french: "Lampe", pronunciation: "[læmp]", category: "Maison/Cuisine" },
+            { english: "Floor", french: "Sol", pronunciation: "[flɔːr]", category: "Maison/Cuisine" },
+            { english: "Wall", french: "Mur", pronunciation: "[wɔːl]", category: "Maison/Cuisine" },
+            { english: "Plate", french: "Assiette", pronunciation: "[pleɪt]", category: "Maison/Cuisine" },
+            { english: "Cup", french: "Tasse", pronunciation: "[kʌp]", category: "Maison/Cuisine" },
+            { english: "Fork", french: "Fourchette", pronunciation: "[fɔːrk]", category: "Maison/Cuisine" },
+            { english: "Knife", french: "Couteau", pronunciation: "[naɪf]", category: "Maison/Cuisine" },
+            { english: "Spoon", french: "Cuillère", pronunciation: "[spuːn]", category: "Maison/Cuisine" },
+            { english: "Glass", french: "Verre", pronunciation: "[ɡlæs]", category: "Maison/Cuisine" },
+            { english: "Oven", french: "Four", pronunciation: "[ˈʌvən]", category: "Maison/Cuisine" },
+            { english: "Fridge", french: "Frigo", pronunciation: "[frɪdʒ]", category: "Maison/Cuisine" },
+            { english: "Towel", french: "Serviette", pronunciation: "[ˈtaʊəl]", category: "Maison/Cuisine" },
+            { english: "Mirror", french: "Miroir", pronunciation: "[ˈmɪrər]", category: "Maison/Cuisine" },
+            { english: "Key", french: "Clé", pronunciation: "[kiː]", category: "Maison/Cuisine" },
+            { english: "Curtain", french: "Rideau", pronunciation: "[ˈkɜːrtən]", category: "Maison/Cuisine" },
+            { english: "Carpet", french: "Tapis", pronunciation: "[ˈkɑːrpɪt]", category: "Maison/Cuisine" },
+            { english: "Shower", french: "Douche", pronunciation: "[ˈʃaʊər]", category: "Maison/Cuisine" },
+            { english: "Soap", french: "Savon", pronunciation: "[soʊp]", category: "Maison/Cuisine" },
+            { english: "Stove", french: "Cuisinière", pronunciation: "[stoʊv]", category: "Maison/Cuisine" },
+            { english: "Sink", french: "Évier", pronunciation: "[sɪŋk]", category: "Maison/Cuisine" },
+            { english: "Mug", french: "Mug/Tasse", pronunciation: "[mʌɡ]", category: "Maison/Cuisine" },
+            { english: "Vase", french: "Vase", pronunciation: "[veɪs]", category: "Maison/Cuisine" },
+            { english: "Trash can", french: "Poubelle", pronunciation: "[træʃ kæn]", category: "Maison/Cuisine" },
+            { english: "Lawnmower", french: "Tondeuse", pronunciation: "[ˈlɔːnˌmoʊər]", category: "Maison/Cuisine" },
+            { english: "Roof", french: "Toit", pronunciation: "[ruːf]", category: "Maison/Cuisine" },
+            { english: "Fireplace", french: "Cheminée", pronunciation: "[ˈfaɪərˌpleɪs]", category: "Maison/Cuisine" },
+            { english: "Blanket", french: "Couverture", pronunciation: "[ˈblæŋkɪt]", category: "Maison/Cuisine" },
+            { english: "Pillow", french: "Oreiller", pronunciation: "[ˈpɪloʊ]", category: "Maison/Cuisine" },
+            { english: "Closet", french: "Placard/Armoire", pronunciation: "[ˈklɑːzɪt]", category: "Maison/Cuisine" },
+            { english: "Drawer", french: "Tiroir", pronunciation: "[drɔːr]", category: "Maison/Cuisine" },
+            { english: "Lightbulb", french: "Ampoule", pronunciation: "[ˈlaɪtˌbʌlb]", category: "Maison/Cuisine" },
+            { english: "Shelves", french: "Étagères", pronunciation: "[ʃelvz]", category: "Maison/Cuisine" },
+            { english: "Telephone", french: "Téléphone", pronunciation: "[ˈtɛlɪfoʊn]", category: "Maison/Cuisine" },
+            { english: "Television", french: "Télévision", pronunciation: "[ˈtɛlɪˌvɪʒən]", category: "Maison/Cuisine" },
+
+            // --- Animaux/Nature (50 mots) ---
+            { english: "Bird", french: "Oiseau", pronunciation: "[bɜːrd]", category: "Animaux/Nature" },
+            { english: "Fish", french: "Poisson", pronunciation: "[fɪʃ]", category: "Animaux/Nature" },
+            { english: "Horse", french: "Cheval", pronunciation: "[hɔːrs]", category: "Animaux/Nature" },
+            { english: "Cow", french: "Vache", pronunciation: "[kaʊ]", category: "Animaux/Nature" },
+            { english: "Sheep", french: "Mouton", pronunciation: "[ʃiːp]", category: "Animaux/Nature" },
+            { english: "Pig", french: "Cochon", pronunciation: "[pɪɡ]", category: "Animaux/Nature" },
+            { english: "Chicken", french: "Poulet/Poule", pronunciation: "[ˈtʃɪkɪn]", category: "Animaux/Nature" },
+            { english: "Elephant", french: "Éléphant", pronunciation: "[ˈelɪfənt]", category: "Animaux/Nature" },
+            { english: "Lion", french: "Lion", pronunciation: "[ˈlaɪən]", category: "Animaux/Nature" },
+            { english: "Tiger", french: "Tigre", pronunciation: "[ˈtaɪɡər]", category: "Animaux/Nature" },
+            { english: "Monkey", french: "Singe", pronunciation: "[ˈmʌŋki]", category: "Animaux/Nature" },
+            { english: "Wolf", french: "Loup", pronunciation: "[wʊlf]", category: "Animaux/Nature" },
+            { english: "Bear", french: "Ours", pronunciation: "[bɛər]", category: "Animaux/Nature" },
+            { english: "Rabbit", french: "Lapin", pronunciation: "[ˈræbɪt]", category: "Animaux/Nature" },
+            { english: "Spider", french: "Araignée", pronunciation: "[ˈspaɪdər]", category: "Animaux/Nature" },
+            { english: "Bee", french: "Abeille", pronunciation: "[biː]", category: "Animaux/Nature" },
+            { english: "Butterfly", french: "Papillon", pronunciation: "[ˈbʌtərˌflaɪ]", category: "Animaux/Nature" },
+            { english: "Snake", french: "Serpent", pronunciation: "[sneɪk]", category: "Animaux/Nature" },
+            { english: "Frog", french: "Grenouille", pronunciation: "[frɔːɡ]", category: "Animaux/Nature" },
+            { english: "Mouse", french: "Souris", pronunciation: "[maʊs]", category: "Animaux/Nature" },
+            { english: "Tree", french: "Arbre", pronunciation: "[triː]", category: "Animaux/Nature" },
+            { english: "Flower", french: "Fleur", pronunciation: "[ˈflaʊər]", category: "Animaux/Nature" },
+            { english: "Grass", french: "Herbe", pronunciation: "[ɡræs]", category: "Animaux/Nature" },
+            { english: "River", french: "Rivière", pronunciation: "[ˈrɪvər]", category: "Animaux/Nature" },
+            { english: "Lake", french: "Lac", pronunciation: "[leɪk]", category: "Animaux/Nature" },
+            { english: "Sea", french: "Mer", pronunciation: "[siː]", category: "Animaux/Nature" },
+            { english: "Ocean", french: "Océan", pronunciation: "[ˈoʊʃən]", category: "Animaux/Nature" },
+            { english: "Forest", french: "Forêt", pronunciation: "[ˈfɔːrɪst]", category: "Animaux/Nature" },
+            { english: "Sky", french: "Ciel", pronunciation: "[skaɪ]", category: "Animaux/Nature" },
+            { english: "Cloud", french: "Nuage", pronunciation: "[klaʊd]", category: "Animaux/Nature" },
+            { english: "Wind", french: "Vent", pronunciation: "[wɪnd]", category: "Animaux/Nature" },
+            { english: "Stone", french: "Pierre", pronunciation: "[stoʊn]", category: "Animaux/Nature" },
+            { english: "Earth", french: "Terre", pronunciation: "[ɜːrθ]", category: "Animaux/Nature" },
+            { english: "World", french: "Monde", pronunciation: "[wɜːrld]", category: "Animaux/Nature" },
+            { english: "Air", french: "Air", pronunciation: "[eər]", category: "Animaux/Nature" },
+            { english: "Bush", french: "Buisson", pronunciation: "[bʊʃ]", category: "Animaux/Nature" },
+            { english: "Hedge", french: "Haie", pronunciation: "[hɛdʒ]", category: "Animaux/Nature" },
+            { english: "Cave", french: "Grotte", pronunciation: "[keɪv]", category: "Animaux/Nature" },
+            { english: "Desert", french: "Désert", pronunciation: "[ˈdɛzərt]", category: "Animaux/Nature" },
+            { english: "Star", french: "Étoile", pronunciation: "[stɑːr]", category: "Animaux/Nature" },
+            { english: "Planet", french: "Planète", pronunciation: "[ˈplænɪt]", category: "Animaux/Nature" },
+            { english: "Wave", french: "Vague", pronunciation: "[weɪv]", category: "Animaux/Nature" },
+            { english: "Sand", french: "Sable", pronunciation: "[sænd]", category: "Animaux/Nature" },
+            { english: "Valley", french: "Vallée", pronunciation: "[ˈvæli]", category: "Animaux/Nature" },
+            { english: "Path", french: "Sentier/Chemin", pronunciation: "[pæθ]", category: "Animaux/Nature" },
+            { english: "Rock", french: "Rocher", pronunciation: "[rɑːk]", category: "Animaux/Nature" },
+            { english: "Sunlight", french: "Lumière du soleil", pronunciation: "[ˈsʌnˌlaɪt]", category: "Animaux/Nature" },
+            { english: "Shadow", french: "Ombre", pronunciation: "[ˈʃædoʊ]", category: "Animaux/Nature" },
+            { english: "Mist", french: "Brume", pronunciation: "[mɪst]", category: "Animaux/Nature" },
+            { english: "Ice", french: "Glace", pronunciation: "[aɪs]", category: "Animaux/Nature" },
+            
+            // --- Météo/Saisons (25 mots) ---
+            { english: "Weather", french: "Météo", pronunciation: "[ˈwɛðər]", category: "Météo/Saisons" },
+            { english: "Rain", french: "Pluie", pronunciation: "[reɪn]", category: "Météo/Saisons" },
+            { english: "Snow", french: "Neige", pronunciation: "[snoʊ]", category: "Météo/Saisons" },
+            { english: "Storm", french: "Tempête", pronunciation: "[stɔːrm]", category: "Météo/Saisons" },
+            { english: "Cloudy", french: "Nuageux", pronunciation: "[ˈklaʊdi]", category: "Météo/Saisons" },
+            { english: "Sunny", french: "Ensoleillé", pronunciation: "[ˈsʌni]", category: "Météo/Saisons" },
+            { english: "Windy", french: "Venteux", pronunciation: "[ˈwɪndi]", category: "Météo/Saisons" },
+            { english: "Fog", french: "Brouillard", pronunciation: "[fɔːɡ]", category: "Météo/Saisons" },
+            { english: "Temperature", french: "Température", pronunciation: "[ˈtɛmpərətʃər]", category: "Météo/Saisons" },
+            { english: "Spring", french: "Printemps", pronunciation: "[sprɪŋ]", category: "Météo/Saisons" },
+            { english: "Summer", french: "Été", pronunciation: "[ˈsʌmər]", category: "Météo/Saisons" },
+            { english: "Autumn/Fall", french: "Automne", pronunciation: "[ˈɔːtəm / fɔːl]", category: "Météo/Saisons" },
+            { english: "Winter", french: "Hiver", pronunciation: "[ˈwɪntər]", category: "Météo/Saisons" },
+            { english: "Hour", french: "Heure", pronunciation: "[aʊər]", category: "Météo/Saisons" },
+            { english: "Minute", french: "Minute", pronunciation: "[ˈmɪnɪt]", category: "Météo/Saisons" },
+            { english: "Second", french: "Seconde", pronunciation: "[ˈsɛkənd]", category: "Météo/Saisons" },
+            { english: "Today", french: "Aujourd'hui", pronunciation: "[təˈdeɪ]", category: "Météo/Saisons" },
+            { english: "Yesterday", french: "Hier", pronunciation: "[ˈjɛstərdeɪ]", category: "Météo/Saisons" },
+            { english: "Tomorrow", french: "Demain", pronunciation: "[təˈmɔːroʊ]", category: "Météo/Saisons" },
+            { english: "Week", french: "Semaine", pronunciation: "[wiːk]", category: "Météo/Saisons" },
+            { english: "Month", french: "Mois", pronunciation: "[mʌnθ]", category: "Météo/Saisons" },
+            { english: "Year", french: "Année", pronunciation: "[jɪər]", category: "Météo/Saisons" },
+            { english: "Decade", french: "Décennie", pronunciation: "[ˈdɛkeɪd]", category: "Météo/Saisons" },
+            { english: "Century", french: "Siècle", pronunciation: "[ˈsɛntʃəri]", category: "Météo/Saisons" },
+            { english: "Humidity", french: "Humidité", pronunciation: "[hjuːˈmɪdɪti]", category: "Météo/Saisons" },
+
+            // --- Travail/Bureau (25 mots) ---
+            { english: "Office", french: "Bureau (lieu)", pronunciation: "[ˈɑːfɪs]", category: "Travail/Bureau" },
+            { english: "Boss", french: "Patron", pronunciation: "[bɑːs]", category: "Travail/Bureau" },
+            { english: "Colleague", french: "Collègue", pronunciation: "[ˈkɑːliːɡ]", category: "Travail/Bureau" },
+            { english: "Meeting", french: "Réunion", pronunciation: "[ˈmiːtɪŋ]", category: "Travail/Bureau" },
+            { english: "Email", french: "Courriel", pronunciation: "[ˈiːmeɪl]", category: "Travail/Bureau" },
+            { english: "Computer", french: "Ordinateur", pronunciation: "[kəmˈpjuːtər]", category: "Travail/Bureau" },
+            { english: "Project", french: "Projet", pronunciation: "[ˈprɑːdʒekt]", category: "Travail/Bureau" },
+            { english: "Deadline", french: "Échéance", pronunciation: "[ˈdɛdlaɪn]", category: "Travail/Bureau" },
+            { english: "Salary", french: "Salaire", pronunciation: "[ˈsæləri]", category: "Travail/Bureau" },
+            { english: "Contract", french: "Contrat", pronunciation: "[ˈkɑːntrækt]", category: "Travail/Bureau" },
+            { english: "Promotion", french: "Promotion", pronunciation: "[prəˈmoʊʃən]", category: "Travail/Bureau" },
+            { english: "Vacation", french: "Vacances", pronunciation: "[veɪˈkeɪʃən]", category: "Travail/Bureau" },
+            { english: "Desk", french: "Bureau (meuble)", pronunciation: "[dɛsk]", category: "Travail/Bureau" },
+            { english: "File", french: "Dossier/Fichier", pronunciation: "[faɪl]", category: "Travail/Bureau" },
+            { english: "Printer", french: "Imprimante", pronunciation: "[ˈprɪntər]", category: "Travail/Bureau" },
+            { english: "Report", french: "Rapport", pronunciation: "[rɪˈpɔːrt]", category: "Travail/Bureau" },
+            { english: "Team", french: "Équipe", pronunciation: "[tiːm]", category: "Travail/Bureau" },
+            { english: "Client", french: "Client", pronunciation: "[ˈklaɪənt]", category: "Travail/Bureau" },
+            { english: "Skill", french: "Compétence", pronunciation: "[skɪl]", category: "Travail/Bureau" },
+            { english: "Interview", french: "Entretien", pronunciation: "[ˈɪntərvjuː]", category: "Travail/Bureau" },
+            { english: "Task", french: "Tâche", pronunciation: "[tæsk]", category: "Travail/Bureau" },
+            { english: "Schedule", french: "Emploi du temps", pronunciation: "[ˈskedʒuːl]", category: "Travail/Bureau" },
+            { english: "Break", french: "Pause", pronunciation: "[breɪk]", category: "Travail/Bureau" },
+            { english: "Budget", french: "Budget", pronunciation: "[ˈbʌdʒɪt]", category: "Travail/Bureau" },
+            { english: "Profit", french: "Bénéfice/Gain", pronunciation: "[ˈprɑːfɪt]", category: "Travail/Bureau" },
+
+            // --- Corps Humain / Santé (30 mots) ---
+            { english: "Head", french: "Tête", pronunciation: "[hɛd]", category: "Corps/Santé" },
+            { english: "Arm", french: "Bras", pronunciation: "[ɑːrm]", category: "Corps/Santé" },
+            { english: "Leg", french: "Jambe", pronunciation: "[lɛɡ]", category: "Corps/Santé" },
+            { english: "Hand", french: "Main", pronunciation: "[hænd]", category: "Corps/Santé" },
+            { english: "Foot", french: "Pied", pronunciation: "[fʊt]", category: "Corps/Santé" },
+            { english: "Eye", french: "Œil", pronunciation: "[aɪ]", category: "Corps/Santé" },
+            { english: "Ear", french: "Oreille", pronunciation: "[ɪər]", category: "Corps/Santé" },
+            { english: "Mouth", french: "Bouche", pronunciation: "[maʊθ]", category: "Corps/Santé" },
+            { english: "Nose", french: "Nez", pronunciation: "[noʊz]", category: "Corps/Santé" },
+            { english: "Hair", french: "Cheveux", pronunciation: "[hɛər]", category: "Corps/Santé" },
+            { english: "Stomach", french: "Estomac", pronunciation: "[ˈstʌmək]", category: "Corps/Santé" },
+            { english: "Heart", french: "Cœur", pronunciation: "[hɑːrt]", category: "Corps/Santé" },
+            { english: "Blood", french: "Sang", pronunciation: "[blʌd]", category: "Corps/Santé" },
+            { english: "Bone", french: "Os", pronunciation: "[boʊn]", category: "Corps/Santé" },
+            { english: "Skin", french: "Peau", pronunciation: "[skɪn]", category: "Corps/Santé" },
+            { english: "Doctor", french: "Docteur", pronunciation: "[ˈdɑːktər]", category: "Corps/Santé" },
+            { english: "Hospital", french: "Hôpital", pronunciation: "[ˈhɑːspɪtəl]", category: "Corps/Santé" },
+            { english: "Medicine", french: "Médicament", pronunciation: "[ˈmɛdɪsɪn]", category: "Corps/Santé" },
+            { english: "Pain", french: "Douleur", pronunciation: "[peɪn]", category: "Corps/Santé" },
+            { english: "Sick", french: "Malade", pronunciation: "[sɪk]", category: "Corps/Santé" },
+            { english: "Healthy", french: "En bonne santé", pronunciation: "[ˈhɛlθi]", category: "Corps/Santé" },
+            { english: "Fever", french: "Fièvre", pronunciation: "[ˈfiːvər]", category: "Corps/Santé" },
+            { english: "Injury", french: "Blessure", pronunciation: "[ˈɪndʒəri]", category: "Corps/Santé" },
+            { english: "Surgery", french: "Chirurgie", pronunciation: "[ˈsɜːrdʒəri]", category: "Corps/Santé" },
+            { english: "Pill", french: "Pilule", pronunciation: "[pɪl]", category: "Corps/Santé" },
+            { english: "Virus", french: "Virus", pronunciation: "[ˈvaɪrəs]", category: "Corps/Santé" },
+            { english: "Throat", french: "Gorge", pronunciation: "[θroʊt]", category: "Corps/Santé" },
+            { english: "Teeth", french: "Dents", pronunciation: "[tiːθ]", category: "Corps/Santé" },
+            { english: "Back", french: "Dos", pronunciation: "[bæk]", category: "Corps/Santé" },
+            { english: "Chest", french: "Poitrine", pronunciation: "[tʃest]", category: "Corps/Santé" },
+            
+            // --- NOUVEAUX MOTS : Adjectifs Avancés (20 mots) ---
+            { english: "Exhausted", french: "Épuisé", pronunciation: "[ɪɡˈzɔːstɪd]", category: "Adjectifs" },
+            { english: "Curious", french: "Curieux", pronunciation: "[ˈkjʊriəs]", category: "Adjectifs" },
+            { english: "Generous", french: "Généreux", pronunciation: "[ˈdʒɛnərəs]", category: "Adjectifs" },
+            { english: "Patient", french: "Patient", pronunciation: "[ˈpeɪʃənt]", category: "Adjectifs" },
+            { english: "Confident", french: "Confiant", pronunciation: "[ˈkɑːnfɪdənt]", category: "Adjectifs" },
+            { english: "Awful", french: "Terrible", pronunciation: "[ˈɔːfl]", category: "Adjectifs" },
+            { english: "Tired", french: "Fatigué", pronunciation: "[ˈtaɪərd]", category: "Adjectifs" },
+            { english: "Hungry", french: "Affamé", pronunciation: "[ˈhʌŋɡri]", category: "Adjectifs" },
+            { english: "Thirsty", french: "Assoiffé", pronunciation: "[ˈθɜːrsti]", category: "Adjectifs" },
+            { english: "Proud", french: "Fier", pronunciation: "[praʊd]", category: "Adjectifs" },
+            { english: "Brave", french: "Courageux", pronunciation: "[breɪv]", category: "Adjectifs" },
+            { english: "Shy", french: "Timide", pronunciation: "[ʃaɪ]", category: "Adjectifs" },
+            { english: "Clever", french: "Intelligent", pronunciation: "[ˈklɛvər]", category: "Adjectifs" },
+            { english: "Foolish", french: "Stupide", pronunciation: "[ˈfuːlɪʃ]", category: "Adjectifs" },
+            { english: "Polite", french: "Poli", pronunciation: "[pəˈlaɪt]", category: "Adjectifs" },
+            { english: "Rude", french: "Impoli", pronunciation: "[ruːd]", category: "Adjectifs" },
+            { english: "Calm", french: "Calme", pronunciation: "[kɑːm]", category: "Adjectifs" },
+            { english: "Excited", french: "Excité", pronunciation: "[ɪkˈsaɪtɪd]", category: "Adjectifs" },
+            { english: "Grateful", french: "Reconnaissant", pronunciation: "[ˈɡreɪtfl]", category: "Adjectifs" },
+            { english: "Enormous", french: "Énorme", pronunciation: "[ɪˈnɔːrməs]", category: "Adjectifs" },
+            
+            // --- NOUVEAUX MOTS : Actions / Verbes Avancés (20 mots) ---
+            { english: "To decide", french: "Décider", pronunciation: "[tu dɪˈsaɪd]", category: "Verbes Avancés" },
+            { english: "To follow", french: "Suivre", pronunciation: "[tu ˈfɑːloʊ]", category: "Verbes Avancés" },
+            { english: "To carry", french: "Porter/Transporter", pronunciation: "[tu ˈkæri]", category: "Verbes Avancés" },
+            { english: "To throw", french: "Lancer", pronunciation: "[tu θroʊ]", category: "Verbes Avancés" },
+            { english: "To catch", french: "Attraper", pronunciation: "[tu kætʃ]", category: "Verbes Avancés" },
+            { english: "To forget", french: "Oublier", pronunciation: "[tu fərˈɡɛt]", category: "Verbes Avancés" },
+            { english: "To remember", french: "Se souvenir", pronunciation: "[tu rɪˈmɛmbər]", category: "Verbes Avancés" },
+            { english: "To imagine", french: "Imaginer", pronunciation: "[tu ɪˈmædʒɪn]", category: "Verbes Avancés" },
+            { english: "To complain", french: "Se plaindre", pronunciation: "[tu kəmˈpleɪn]", category: "Verbes Avancés" },
+            { english: "To succeed", french: "Réussir", pronunciation: "[tu səkˈsiːd]", category: "Verbes Avancés" },
+            { english: "To fail", french: "Échouer", pronunciation: "[tu feɪl]", category: "Verbes Avancés" },
+            { english: "To protect", french: "Protéger", pronunciation: "[tu prəˈtɛkt]", category: "Verbes Avancés" },
+            { english: "To invite", french: "Inviter", pronunciation: "[tu ɪnˈvaɪt]", category: "Verbes Avancés" },
+            { english: "To refuse", french: "Refuser", pronunciation: "[tu rɪˈfjuːz]", category: "Verbes Avancés" },
+            { english: "To allow", french: "Permettre", pronunciation: "[tu əˈlaʊ]", category: "Verbes Avancés" },
+            { english: "To suggest", french: "Suggérer", pronunciation: "[tu səˈdʒɛst]", category: "Verbes Avancés" },
+            { english: "To hope", french: "Espérer", pronunciation: "[tu hoʊp]", category: "Verbes Avancés" },
+            { english: "To earn", french: "Gagner (argent/mérite)", pronunciation: "[tu ɜːrn]", category: "Verbes Avancés" },
+            { english: "To spend", french: "Dépenser", pronunciation: "[tu spend]", category: "Verbes Avancés" },
+            { english: "To discover", french: "Découvrir", pronunciation: "[tu dɪˈskʌvər]", category: "Verbes Avancés" },
+        ]; 
+        
+        // --- NOUVELLES DONNÉES : Phrases à Trous (plus de 65 phrases) ---
+        // Le mot à remplacer doit être EXACTEMENT l'anglais du vocabulaire, entouré de {}.
+        const sentenceTemplates = [
+            // Base/Mots Courants (10)
+            { template: "I always take the {Bus} to go to my {Work}.", answer: ["Bus", "Work"] },
+            { template: "She is {Very} {Happy} {Because} she is {With} her {Friend}.", answer: ["Very", "Happy", "Because", "With", "Friend"] },
+            { template: "I need to {To ask} a {Question} to get the {Answer}.", answer: ["To ask", "Question", "Answer"] },
+            { template: "It is {Difficult} to {To understand} if you {To speak} too {Quickly}.", answer: ["Difficult", "To understand", "To speak", "Quickly"] },
+            { template: "We should {To go} to the {Shop} before the {Night}.", answer: ["To go", "Shop", "Night"] },
+            { template: "I {To know} the {Solution} to this {Problem}.", answer: ["To know", "Solution", "Problem"] },
+            { template: "Do you {To think} that {Money} can buy {Love}?", answer: ["To think", "Money", "Love"] },
+            { template: "I woke up {Early} this {Morning} and had {Water}.", answer: ["Early", "Morning", "Water"] },
+            { template: "He tried to {Help} her, {But} it was {Too} {Late}.", answer: ["Help", "But", "Late"] }, 
+            { template: "I must {To do} my {Study} now {Or} I will be {Late}.", answer: ["To do", "Study", "Or", "Late"] },
+
+            // Maison/Cuisine (10)
+            { template: "Can you please pass me the {Knife} and the {Fork} from the {Kitchen}?", answer: ["Knife", "Fork", "Kitchen"] },
+            { template: "My {Carpet} is {Purple} and it is next to the {Sofa} in the {Living room}.", answer: ["Carpet", "Purple", "Sofa", "Living room"] },
+            { template: "The {Key} is on the {Table} near the {Window}.", answer: ["Key", "Table", "Window"] },
+            { template: "We need a new {Lightbulb} for the {Lamp} in the {Bedroom}.", answer: ["Lightbulb", "Lamp", "Bedroom"] },
+            { template: "I put the dirty {Plate} in the {Sink} after {To eat}.", answer: ["Plate", "Sink", "To eat"] },
+            { template: "The {Fridge} is {Empty} {Without} any {Food}.", answer: ["Fridge", "Without", "Food"] },
+            { template: "Please take a {Towel} from the {Closet} before the {Shower}.", answer: ["Towel", "Closet", "Shower"] },
+            { template: "I need to clean the {Floor} and the {Wall} of the {Bathroom}.", answer: ["Floor", "Wall", "Bathroom"] },
+            { template: "She poured {Water} into the {Mug} from the {Glass}.", answer: ["Water", "Mug", "Glass"] },
+            { template: "The {Bed} is made {With} a {Pillow} and a warm {Blanket}.", answer: ["Bed", "Pillow", "Blanket", "With"] },
+
+            // Animaux/Nature (10)
+            { template: "The {Elephant} is the biggest {Animal} on {Earth}.", answer: ["Elephant", "Earth"] },
+            { template: "We {To see} the {Star}s in the {Night} {Sky}, not the {Sunlight}.", answer: ["To see", "Star", "Night", "Sky", "Sunlight"] },
+            { template: "The {Lion} is hunting near the {River} in the {Forest}.", answer: ["Lion", "River", "Forest"] },
+            { template: "I saw a {Butterfly} and a {Bee} on the {Flower} in the {Garden}.", answer: ["Butterfly", "Bee", "Flower", "Garden"] },
+            { template: "The small {Mouse} ran into the {Hedge} to hide from the {Cat}.", answer: ["Mouse", "Hedge", "Cat"] },
+            { template: "A big {Bear} was sleeping on a {Rock} next to the {Lake}.", answer: ["Bear", "Rock", "Lake"] },
+            { template: "The {Bird} flew above the {Tree} to reach its {Nest}.", answer: ["Bird", "Tree"] }, 
+            { template: "The {Wind} made the {Wave}s crash against the {Sand} on the {Beach}.", answer: ["Wind", "Wave", "Sand", "Beach"] },
+            { template: "Watch out for the {Snake} that might be hidden in the tall {Grass}.", answer: ["Snake", "Grass"] },
+            { template: "We visited a dark {Cave} in the {Mountain} and found a smooth {Stone}.", answer: ["Cave", "Mountain", "Stone"] },
+
+            // Météo/Saisons (5)
+            { template: "It is {Cloudy} today, so don't forget your {Coat}. The {Temperature} is {Cold}.", answer: ["Cloudy", "Coat", "Temperature", "Cold"] },
+            { template: "In the {Winter}, it often {Snow}s and the {Windy} is very strong.", answer: ["Winter", "Snow", "Windy"] },
+            { template: "Next {Month} we will travel to another {Country} for a {Week}.", answer: ["Month", "Country", "Week"] }, 
+            { template: "The {Rain} started at the {Second} I stepped outside, causing a small {Storm}.", answer: ["Rain", "Second", "Storm"] },
+            { template: "I prefer the {Summer} {Because} it is {Sunny} and {Hot}.", answer: ["Summer", "Because", "Sunny", "Hot"] },
+
+            // Transport/Lieux (5)
+            { template: "The {Train} will take us from the {Station} to the {Airport} in the {City}.", answer: ["Train", "Station", "Airport", "City"] },
+            { template: "Take the {Road} to the {Left} at the {Bridge}, then go {Straight ahead}.", answer: ["Road", "Left", "Bridge", "Straight ahead"] },
+            { template: "We took a {Taxi} to the {Hotel} near the {Square}.", answer: ["Taxi", "Hotel", "Square"] },
+            { template: "You need a {Passport} and a {Ticket} to board the {Plane}.", answer: ["Passport", "Ticket", "Plane"] },
+            { template: "He used his {Bicycle} to go to the {Park} and see the big {Ship}.", answer: ["Bicycle", "Park", "Ship"] },
+            
+            // Travail/Bureau (5)
+            { template: "We have an important {Meeting} with the {Client} about the {Project} {Tomorrow}.", answer: ["Meeting", "Client", "Project", "Tomorrow"] },
+            { template: "You must finish your {Report} before the {Deadline} to get your {Salary}.", answer: ["Report", "Deadline", "Salary"] },
+            { template: "My {Boss} asked me to send an {Email} to every {Colleague} in the {Office}.", answer: ["Boss", "Email", "Colleague", "Office"] },
+            { template: "He needs a new {Computer} on his {Desk} to {To work (verb)} efficiently.", answer: ["Computer", "Desk", "To work (verb)"] },
+            { template: "The {Team} earned a good {Profit} this {Month} thanks to their {Skill}s.", answer: ["Team", "Profit", "Month", "Skill"] },
+
+            // Corps/Santé (5)
+            { template: "The {Doctor} gave me some {Medicine} because I was {Sick} and had a {Fever}.", answer: ["Doctor", "Medicine", "Sick", "Fever"] },
+            { template: "I hurt my {Foot} when I fell on the {Rock} in the {Mountain}.", answer: ["Foot", "Rock", "Mountain"] },
+            { template: "My {Arm} hurts. I think I need to {To go} to the {Hospital}.", answer: ["Arm", "To go", "Hospital"] },
+            { template: "I need to brush my {Teeth} and wash my {Hair} before {To go} to {Sleep}.", answer: ["Teeth", "Hair", "To go"] },
+            { template: "He felt a sharp {Pain} in his {Back} after the {Injury}.", answer: ["Pain", "Back", "Injury"] },
+            
+            // NOUVELLES PHRASES - Adjectifs (5)
+            { template: "She was {Grateful} for the {Help} and felt {Excited} to {To go}.", answer: ["Grateful", "Help", "Excited", "To go"] },
+            { template: "Don't be {Foolish}, be {Clever} and {Confident} in your {Answer}.", answer: ["Foolish", "Clever", "Confident", "Answer"] },
+            { template: "After running the Marathon, I felt {Exhausted} and {Thirsty}.", answer: ["Exhausted", "Thirsty"] }, 
+            { template: "It was an {Awful} {Problem} that required a {Patient} {Solution}.", answer: ["Awful", "Problem", "Patient", "Solution"] },
+            { template: "He is a {Polite} and {Generous} {Friend} {Always} offering to {Help}.", answer: ["Polite", "Generous", "Friend", "Always", "Help"] },
+
+            // NOUVELLES PHRASES - Verbes Avancés (5)
+            { template: "It's hard {To remember} faces, so I {To forget} people {Often}.", answer: ["To remember", "To forget", "Often"] },
+            { template: "We need {To decide} if we should {To invite} them {Or} {To refuse}.", answer: ["To decide", "To invite", "Or", "To refuse"] },
+            { template: "He managed {To succeed} {Because} he did not {To fail} to {To try}.", answer: ["To succeed", "Because", "To fail", "To try"] },
+            { template: "She can {To imagine} a world {Without} war, and she {To hope} {To see} it.", answer: ["To imagine", "Without", "To hope", "To see"] },
+            { template: "I {To spend} {Money} {Quickly} and I need {To earn} more {Before} {To fail}.", answer: ["To spend", "Money", "Quickly", "To earn", "To fail"] },
+            
+            // NOUVELLES PHRASES - Mots mélangés (5)
+            { template: "We watched the {Subway} {To go} {Quickly} under the {Street} of the {City}.", answer: ["Subway", "To go", "Quickly", "Street", "City"] },
+            { template: "My {Big} {Dog} likes to play in the {Garden} with a ball.", answer: ["Big", "Dog", "Garden"] }, 
+            { template: "I {To tell} you the {Answer} {Yesterday}, why did you {To forget} it?", answer: ["To tell", "Answer", "Yesterday", "To forget"] },
+            { template: "I saw an {Enormous} {Spider} on the {Roof} of the {House}.", answer: ["Enormous", "Spider", "Roof", "House"] },
+            { template: "If I {To catch} the ball, I will {To throw} it {Again} to the {Dog}.", answer: ["To catch", "To throw", "Again", "Dog"] }
+
+        ];
+        // --- Fin des Phrases à Trous ---
+
+
+        // --- Variables Globales ---
+        const cardsGrid = document.getElementById('cardsGrid');
+        const progressFill = document.getElementById('progressFill');
+        const correctCountEl = document.getElementById('correctCount');
+        const totalAttemptsEl = document.getElementById('totalAttempts');
+        const accuracyEl = document.getElementById('accuracy');
+        const feedback = document.getElementById('feedback');
+        const questionSection = document.getElementById('questionSection');
+        const categoryFilter = document.getElementById('categoryFilter');
+        const stopSpeakingButton = document.getElementById('stopSpeakingButton'); 
+
+        // ATTENTION : currentVocabulary est mis à jour par filterByCategory()
+        let currentVocabulary = [...vocabulary]; 
+        let isQuizMode = false;
+        let isFillInBlankMode = false; 
+        let correct = 0;
+        let totalAttempts = 0;
+        let currentQuizItem = null;
+        let currentBlankItem = null; 
+        let quizOptions = [];
+        let synth = window.speechSynthesis;
+        let isSpeaking = false;
+        let lastBlankIndex = -1; // Pour empêcher la répétition de phrase
+
+        // --- Fonctions de Debug ---
+        function logDebug(message) {
+            const debugBox = document.getElementById('debugInfo');
+            // debugBox.style.display = 'block'; 
+            const debugMessages = document.getElementById('debugMessages');
+            const time = new Date().toLocaleTimeString();
+            debugMessages.innerHTML += `<div>[${time}] ${message}</div>`;
+            debugMessages.scrollTop = debugMessages.scrollHeight; 
+        }
+
+        function clearDebug() {
+             document.getElementById('debugMessages').innerHTML = '';
+             document.getElementById('debugInfo').style.display = 'none';
+        }
+
+        // --- Fonctions Principales ---
+
+        /** Crée une carte HTML et l'ajoute à la grille */
+        function createCard(item, index, modeClass = '') {
+            const card = document.createElement('div');
+            
+            // Correction DOMTokenList
+            card.classList.add('card');
+            if (modeClass) {
+                card.classList.add(modeClass);
+            }
+            
+            card.dataset.index = index;
+            card.dataset.english = item.english;
+            
+            // Si c'est pour le mode FillInBlank, l'intérieur est différent
+            // Pour le mode Quiz et Étude Libre
+             card.innerHTML = `
+                <div class="card-inner">
+                    <div class="card-front">${item.english}</div>
+                    <div class="card-back">${item.french}
+                        <br>
+                        <span style="font-size: 1rem; color: #d1ffdb;">${item.pronunciation}</span>
+                    </div>
+                </div>
+             `;
+            
+
+            card.addEventListener('click', () => {
+                if (isQuizMode) {
+                    if (card.classList.contains('disabled')) return;
+                    checkQuizAnswer(card);
+                } else if (isFillInBlankMode) {
+                    if (card.classList.contains('disabled')) return;
+                    checkFillInBlankAnswer(card);
+                } else {
+                    flipCard(card);
+                    speak(item.english);
+                }
+            });
+            
+            cardsGrid.appendChild(card);
+        }
+
+        /** Retourne une carte */
+        function flipCard(card) {
+            card.classList.toggle('flipped');
+            logDebug(`Carte retournée : ${card.dataset.english}`);
+        }
+
+        /** Charge les cartes dans la grille */
+        function loadCards(vocabList) {
+            logDebug(`Chargement de ${vocabList.length} cartes. Mode: Étude Libre`);
+            cardsGrid.innerHTML = '';
+            vocabList.forEach((item, index) => {
+                createCard(item, index);
+            });
+        }
+
+        /** Filtre les cartes par catégorie */
+        function filterByCategory() {
+            const category = categoryFilter.value;
+            if (category === 'all') {
+                currentVocabulary = [...vocabulary];
+            } else {
+                currentVocabulary = vocabulary.filter(item => item.category === category);
+            }
+            logDebug(`Filtre appliqué : ${category}. ${currentVocabulary.length} mots trouvés.`);
+            resetCards();
+        }
+
+        /** Mélange les cartes */
+        function shuffleCards() {
+            logDebug('Mélange des cartes...');
+            for (let i = currentVocabulary.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [currentVocabulary[i], currentVocabulary[j]] = [currentVocabulary[j], currentVocabulary[i]];
+            }
+            resetCards();
+            showFeedback('Cartes mélangées ! 🔄', 'info');
+        }
+
+        /** Remet les cartes à l'état initial (quitte les modes de jeu) */
+        function resetCards() {
+            logDebug('Réinitialisation des cartes.');
+            isQuizMode = false;
+            isFillInBlankMode = false; 
+            cardsGrid.classList.remove('quiz-mode');
+            cardsGrid.classList.remove('blank-mode'); 
+            questionSection.innerHTML = `
+                <h3>Mode Étude Libre</h3>
+                <p>Cliquez sur les cartes pour révéler les traductions</p>
+            `;
+            loadCards(currentVocabulary);
+            stopSpeaking(false); // Annule toute parole sans message
+            updateStopButtonState(); // Mettre à jour l'état du bouton d'arrêt
+            showFeedback('', 'info', false); 
+        }
+
+        /** Met à jour les statistiques */
+        function updateStats() {
+            correctCountEl.textContent = correct;
+            totalAttemptsEl.textContent = totalAttempts;
+            const accuracy = totalAttempts > 0 ? Math.round((correct / totalAttempts) * 100) : 0;
+            accuracyEl.textContent = `${accuracy}%`;
+            progressFill.style.width = `${accuracy}%`;
+            logDebug(`Stats mises à jour : ${correct}/${totalAttempts} (${accuracy}%)`);
+        }
+
+        /** Affiche un message de feedback */
+        function showFeedback(message, type, show = true) {
+            if (!show) {
+                feedback.classList.remove('show');
+                return;
+            }
+            feedback.textContent = message;
+            feedback.className = 'feedback'; 
+            feedback.classList.add(type, 'show');
+            setTimeout(() => {
+                if (feedback.textContent === message) { 
+                    feedback.classList.remove('show');
+                }
+            }, 2000);
+        }
+
+        // --- Fonctions Audio ---
+        
+        /** Met à jour l'état du bouton 'Arrêter l'écoute' */
+        function updateStopButtonState() {
+            stopSpeakingButton.disabled = !isSpeaking;
+        }
+
+        /** Prononce un texte */
+        function speak(text) {
+            if (!synth) {
+                logDebug("Speech Synthesis non supporté.");
+                return;
+            }
+            stopSpeaking(false); // Arrête la parole précédente sans message
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.8; 
+            
+            utterance.onstart = () => {
+                isSpeaking = true;
+                updateStopButtonState(); 
+            };
+            utterance.onend = () => {
+                isSpeaking = false;
+                updateStopButtonState();
+            };
+            utterance.onerror = () => {
+                isSpeaking = false;
+                updateStopButtonState();
+                logDebug("Erreur de prononciation.");
+            };
+            
+            synth.speak(utterance);
+            logDebug(`Prononciation : ${text}`);
+        }
+        
+        /** Arrête la lecture audio en cours */
+        function stopSpeaking(feedbackMsg = true) {
+            if (synth && (isSpeaking || synth.speaking)) { // Vérifie aussi synth.speaking au cas où
+                synth.cancel();
+                isSpeaking = false;
+                logDebug("Lecture audio annulée.");
+                if (feedbackMsg) {
+                    showFeedback('Lecture audio arrêtée. 🔇', 'info');
+                }
+            }
+            updateStopButtonState();
+        }
+
+
+        /** Lit tous les mots de la catégorie actuellement affichée (CORRECTION BUG ICI) */
+        async function practiceAll() {
+            // 1. Gérer l'arrêt si déjà en cours
+            if (isSpeaking) {
+                stopSpeaking();
+                return;
+            }
+            
+            // 2. Utiliser la liste ACTUELLE de vocabulaire (currentVocabulary)
+            const cardsToSpeak = currentVocabulary; 
+            if (cardsToSpeak.length === 0) {
+                 showFeedback("Aucun mot à lire dans la catégorie sélectionnée.", 'info');
+                 return;
+            }
+
+            logDebug(`Démarrage de 'Écouter tout'. ${cardsToSpeak.length} mots à lire.`);
+            showFeedback('Lecture de tous les mots... (Cliquez sur "Arrêter l\'écoute" pour stopper)', 'info', true);
+            
+            // 3. Boucler sur les éléments de currentVocabulary
+            for (const item of cardsToSpeak) {
+                // IMPORTANT : Vérifier si l'utilisateur n'a pas appuyé sur stop
+                if (!isSpeaking && !synth.speaking) { 
+                    break; 
+                }
+                
+                const word = item.english;
+                
+                // Animer la carte correspondante dans la grille (si elle est affichée)
+                const cardElement = document.querySelector(`.card[data-english="${word}"]`);
+                if (cardElement) {
+                    cardElement.classList.add('flipped');
+                }
+
+                // Parler le mot
+                speak(word);
+
+                // Attendre que la parole soit terminée (ou annulée)
+                await new Promise(resolve => {
+                    const checkInterval = setInterval(() => {
+                        if (!isSpeaking && !synth.speaking) { // Attendre que la parole se termine
+                            clearInterval(checkInterval);
+                            setTimeout(resolve, 300); // Petite pause entre les mots
+                        } else if (!isSpeaking) {
+                            clearInterval(checkInterval);
+                            resolve(); // Arrêté manuellement, sortir
+                        }
+                    }, 50);
+                });
+                
+                // Désanimer la carte si l'écoute n'a pas été arrêtée manuellement
+                if (cardElement && isSpeaking) { // isSpeaking est vrai si le mot vient de se finir naturellement
+                    cardElement.classList.remove('flipped');
+                }
+            }
+
+            // 4. Finalisation
+            if (!isSpeaking && !synth.speaking) {
+                logDebug("Fin de 'Écouter tout'.");
+                showFeedback('Lecture terminée !', 'success');
+            }
+            isSpeaking = false; // Assurer que l'état est à jour
+            updateStopButtonState();
+        }
+
+
+        // ----------------------------------------
+        // --- Fonctions du Mode Quiz Classique ---
+        // ----------------------------------------
+
+        /** Démarre le mode quiz */
+        function startQuiz() {
+            if (currentVocabulary.length < 4) {
+                logDebug("Échec du quiz : pas assez de mots (< 4).");
+                showFeedback('Sélectionnez une catégorie avec au moins 4 mots pour le quiz.', 'info');
+                return;
+            }
+            logDebug("Démarrage du Mode Quiz.");
+            resetCards(); 
+            isQuizMode = true;
+            cardsGrid.classList.add('quiz-mode');
+            generateQuizQuestion();
+        }
+
+        /** Génère une question de quiz */
+        function generateQuizQuestion() {
+            logDebug("Génération d'une nouvelle question de quiz.");
+            
+            let shuffled = [...currentVocabulary].sort(() => 0.5 - Math.random());
+            
+            let uniqueOptions = [];
+            let chosenItems = new Set(); 
+            while (uniqueOptions.length < 4 && uniqueOptions.length < currentVocabulary.length) {
+                const randomIndex = Math.floor(Math.random() * currentVocabulary.length);
+                const item = currentVocabulary[randomIndex];
+                if (!chosenItems.has(item)) { 
+                    chosenItems.add(item);
+                    uniqueOptions.push(item);
+                }
+            }
+            
+            quizOptions = uniqueOptions.length === 0 ? [] : uniqueOptions; 
+            if (quizOptions.length === 0) {
+                console.error("Erreur: Aucune option de quiz disponible.");
+                resetCards();
+                return;
+            }
+            currentQuizItem = quizOptions[Math.floor(Math.random() * quizOptions.length)];
+            
+            // 3. Afficher la question
+            questionSection.innerHTML = `
+                <h3>🎯 Mode Quiz</h3>
+                <p style="font-size: 1.2rem; font-weight: bold;">
+                    Quelle est la traduction de : 
+                    <strong style="color: #007bff;">"${currentQuizItem.french}"</strong> ?
+                </p>
+            `;
+            
+            // 4. Afficher les cartes d'options
+            cardsGrid.innerHTML = '';
+            quizOptions.forEach((item, index) => {
+                createCard(item, index, 'quiz-card');
+            });
+            logDebug(`Question : "${currentQuizItem.french}". Options : ${quizOptions.map(o => o.english).join(', ')}`);
+        }
+
+        /** Vérifie la réponse du quiz */
+        function checkQuizAnswer(selectedCard) {
+            logDebug(`Réponse choisie : ${selectedCard.dataset.english}`);
+            
+            document.querySelectorAll('.quiz-card').forEach(c => c.classList.add('disabled'));
+
+            totalAttempts++;
+            const isCorrect = selectedCard.dataset.english === currentQuizItem.english;
+
+            if (isCorrect) {
+                correct++;
+                logDebug("Réponse CORRECTE.");
+                selectedCard.querySelector('.card-front').classList.add('correct-answer'); 
+                showFeedback('Correct ! 🎉', 'success');
+                speak(currentQuizItem.english);
+            } else {
+                logDebug(`Réponse INCORRECTE. (Correct : ${currentQuizItem.english})`);
+                selectedCard.querySelector('.card-front').classList.add('wrong-answer'); 
+                
+                const correctCard = document.querySelector(`.card[data-english="${currentQuizItem.english}"]`);
+                if (correctCard) {
+                    correctCard.querySelector('.card-front').classList.add('correct-answer'); 
+                }
+                showFeedback(`Dommage... La bonne réponse était "${currentQuizItem.english}"`, 'info');
+                speak(currentQuizItem.english);
+            }
+
+            updateStats();
+
+            setTimeout(() => {
+                if (isQuizMode) { 
+                    generateQuizQuestion();
+                }
+            }, 2500);
+        }
+
+        // ----------------------------------------
+        // --- Fonctions du Mode Phrases à Trous --
+        // ----------------------------------------
+        
+        /** Démarre le mode phrases à trous */
+        function startFillInBlank() {
+            if (sentenceTemplates.length === 0) {
+                 showFeedback("Aucune phrase disponible. Ajoutez-en à sentenceTemplates.", 'error');
+                 return;
+            }
+            logDebug("Démarrage du Mode Phrases à Trous.");
+            resetCards(); 
+            isFillInBlankMode = true;
+            cardsGrid.classList.add('blank-mode');
+            generateFillInBlankQuestion();
+        }
+
+        /** Génère une question de phrase à trous */
+        function generateFillInBlankQuestion() {
+            logDebug("Génération d'une nouvelle phrase à trous.");
+            
+            // 1. Choisir une phrase au hasard (sans répétition immédiate)
+            const availableTemplates = sentenceTemplates;
+            let randomIndex;
+            do {
+                randomIndex = Math.floor(Math.random() * availableTemplates.length);
+            } while (randomIndex === lastBlankIndex && availableTemplates.length > 1); 
+            
+            lastBlankIndex = randomIndex;
+            currentBlankItem = availableTemplates[randomIndex];
+            
+            // 2. Identifier les mots manquants et le vocabulaire correspondant
+            const neededWords = currentBlankItem.answer;
+            const correctWord = neededWords[Math.floor(Math.random() * neededWords.length)]; // On ne fait qu'un mot à la fois pour simplifier
+            
+            // Trouver l'objet complet du mot correct pour les options/la réponse
+            const correctVocabItem = vocabulary.find(v => v.english === correctWord);
+
+            if (!correctVocabItem) {
+                logDebug(`Erreur: Mot "${correctWord}" non trouvé dans le vocabulaire. Retente.`);
+                // Gérer le cas où le mot n'est pas dans le vocabulaire principal (rare)
+                generateFillInBlankQuestion(); 
+                return;
+            }
+
+            // 3. Créer la phrase affichée avec un trou
+            const blankedSentence = currentBlankItem.template.replace(/\{(\w+)\}/g, (match, word) => {
+                if (word === correctWord) {
+                    return `<strong>_______</strong>`; // Le trou
+                }
+                return word; // Laisser les autres mots normaux
+            });
+
+            // 4. Afficher la question (sans la traduction française)
+            questionSection.innerHTML = `
+                <h3>✏️ Mode Texte à Trous</h3>
+                <p>Choisissez le mot en anglais qui manque dans la phrase :</p>
+                <div class="fill-in-blank-text">
+                    ${blankedSentence}
+                </div>
+            `;
+            
+            // 5. Générer les options (3 fausses, 1 vraie)
+            let options = [correctVocabItem];
+            // On filtre le vocabulaire pour exclure le mot correct, et tous les autres mots de la phrase
+            const wordsInSentence = new Set(currentBlankItem.template.match(/\{(\w+)\}/g).map(m => m.replace(/[\{\}]/g, '')));
+            
+            const otherVocab = vocabulary.filter(v => v.english !== correctWord && !wordsInSentence.has(v.english));
+            
+            // Tentative d'avoir 4 options uniques (mot correct + 3 leurres)
+            for (let i = 0; options.length < 4 && i < otherVocab.length; i++) {
+                const randomOther = otherVocab[Math.floor(Math.random() * otherVocab.length)];
+                if (!options.includes(randomOther)) {
+                    options.push(randomOther);
+                }
+            }
+            
+            // Remplissage si pas assez d'options (moins de 4 mots disponibles)
+            while (options.length < 4 && options.length < vocabulary.length) {
+                const randomFill = vocabulary[Math.floor(Math.random() * vocabulary.length)];
+                if (!options.includes(randomFill)) {
+                    options.push(randomFill);
+                }
+            }
+            
+            // Mélanger les options
+            options.sort(() => 0.5 - Math.random());
+
+            // 6. Afficher les cartes d'options
+            cardsGrid.innerHTML = '';
+            options.forEach((item, index) => {
+                createCard(item, index, 'blank-card'); 
+            });
+            
+            // Stocker le mot correct pour la vérification
+            cardsGrid.dataset.correctWord = correctWord; 
+            logDebug(`Phrase : "${blankedSentence}". Mot correct : ${correctWord}`);
+        }
+
+        /** Vérifie la réponse du mode phrases à trous */
+        function checkFillInBlankAnswer(selectedCard) {
+            logDebug(`Réponse choisie : ${selectedCard.dataset.english}`);
+            
+            document.querySelectorAll('.blank-card').forEach(c => c.classList.add('disabled'));
+
+            totalAttempts++;
+            const correctWord = cardsGrid.dataset.correctWord;
+            const isCorrect = selectedCard.dataset.english === correctWord;
+            const correctVocabItem = vocabulary.find(v => v.english === correctWord);
+
+            if (isCorrect) {
+                correct++;
+                logDebug("Réponse CORRECTE.");
+                selectedCard.querySelector('.card-front').classList.add('correct-answer'); 
+                showFeedback('Correct ! 🎉', 'success');
+                speak(correctWord);
+            } else {
+                logDebug(`Réponse INCORRECTE. (Correct : ${correctWord})`);
+                selectedCard.querySelector('.card-front').classList.add('wrong-answer'); 
+                
+                // Montrer la bonne réponse
+                const correctCard = document.querySelector(`.card[data-english="${correctWord}"]`);
+                if (correctCard) {
+                    correctCard.querySelector('.card-front').classList.add('correct-answer'); 
+                }
+                showFeedback(`Faux. Le mot correct était "${correctWord}"`, 'info');
+                speak(correctWord);
+            }
+
+            updateStats();
+
+            // Prochaine question après un délai
+            setTimeout(() => {
+                if (isFillInBlankMode) { 
+                    generateFillInBlankQuestion();
+                }
+            }, 3000);
+        }
+
+        // --- Fonctions Plein Écran ---
+        
+        function toggleFullscreen() {
+            const fullscreenToggle = document.getElementById('fullscreenToggle');
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen()
+                    .then(() => logDebug("Mode plein écran activé."))
+                    .catch(err => logDebug(`Erreur plein écran : ${err.message}`));
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen()
+                        .then(() => logDebug("Mode plein écran désactivé."));
+                }
+            }
+        }
+
+        function updateFullscreenUI(isFs) {
+            const fullscreenToggle = document.getElementById('fullscreenToggle');
+            if (isFs) {
+                document.body.classList.add('fullscreen-mode');
+                document.documentElement.classList.add('fullscreen-mode');
+                fullscreenToggle.innerHTML = '&#10006;'; 
+                fullscreenToggle.title = "Quitter le mode plein écran";
+            } else {
+                document.body.classList.remove('fullscreen-mode');
+                document.documentElement.classList.remove('fullscreen-mode');
+                fullscreenToggle.innerHTML = '🔳'; 
+                fullscreenToggle.title = "Mode plein écran";
+            }
+        }
+        
+        // --- Initialisation et Écouteurs d'Événements ---
+        
+        function updateCategoryCounts() {
+            const categories = new Set(vocabulary.map(item => item.category));
+            const categoryFilterSelect = document.getElementById('categoryFilter');
+            
+            // Garder l'option 'all'
+            let optionsHtml = `<option value="all">Toutes les cartes (${vocabulary.length} mots)</option>`;
+            
+            // Ordre des catégories
+            const orderedCategories = [
+                "Base", "Mots Courants", 
+                "Verbes Avancés", "Adjectifs",
+                "Chiffres/Couleurs", "Météo/Saisons",
+                "Vêtements", "Maison/Cuisine",
+                "Transport", "Lieux/Voyage",
+                "Animaux/Nature", 
+                "Travail/Bureau", 
+                "Corps/Santé"     
+            ];
+            
+            categoryFilterSelect.innerHTML = ''; 
+            categoryFilterSelect.innerHTML = optionsHtml; 
+
+            orderedCategories.forEach(cat => {
+                const count = vocabulary.filter(item => item.category === cat).length;
+                if (count > 0) {
+                     const option = document.createElement('option');
+                     option.value = cat;
+                     option.textContent = `${cat} (${count} mot${count > 1 ? 's' : ''})`;
+                     categoryFilterSelect.appendChild(option);
+                }
+            });
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            logDebug("Application initialisée.");
+            updateCategoryCounts(); 
+            loadCards(currentVocabulary);
+            updateStats();
+            updateStopButtonState(); // Initialiser l'état du bouton d'arrêt
+        });
+
+        document.addEventListener('fullscreenchange', () => {
+            const isFs = !!document.fullscreenElement;
+            logDebug(`Événement 'fullscreenchange', état: ${isFs}`);
+            updateFullscreenUI(isFs);
+        });
+
+    </script>
+</body>
+</html>
